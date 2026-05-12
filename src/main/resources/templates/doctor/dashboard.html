@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ - Bác sĩ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4">
+
+    <!-- Flash messages -->
+    <div th:if="${success}" class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-danger">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-hospital me-2 text-primary"></i>Xin chao,
+            Bác sĩ <span th:text="${user.userProfile?.fullName} ?: ${user.username}">Doctor</span>!
+        </h4>
+        <p class="text-muted mb-0">Danh sách bệnh nhân chờ khám hôm nay</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-1 opacity-75">Chờ khám</p>
+                        <h3 class="fw-bold mb-0"
+                            th:text="${waitingList?.size()} ?: 0">0</h3>
+                    </div>
+                    <i class="bi bi-person-lines-fill" style="font-size:2.5rem; opacity:0.7"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="mb-1 opacity-75">Đơn chờ cấp phát</p>
+                        <h3 class="fw-bold mb-0"
+                            th:text="${pendingPrescriptions?.size()} ?: 0">0</h3>
+                    </div>
+                    <i class="bi bi-prescription2" style="font-size:2.5rem; opacity:0.7"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Waiting List Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-list-check me-2 text-primary"></i>
+                Danh sách bệnh nhân chờ khám
+            </h5>
+        </div>
+        <div class="card-body px-4">
+
+            <div th:if="${#lists.isEmpty(waitingList)}"
+                 class="text-center py-5 text-muted">
+                <i class="bi bi-person-check" style="font-size:3rem"></i>
+                <p class="mt-2">Không có bệnh nhân nào chờ khám</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(waitingList)}"
+                 class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Bệnh nhân</th>
+                        <th>Thời gian</th>
+                        <th>Trang thai</th>
+                        <th>Thao tac</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="apt, stat : ${waitingList}">
+                        <td th:text="${stat.index + 1}">1</td>
+                        <td>
+                            <i class="bi bi-person-circle me-1 text-primary"></i>
+                            <span th:text="${apt.patientName}">Nguyen Van A</span>
+                        </td>
+                        <td>
+                                <span th:text="${#temporals.format(apt.appointmentTime, 'dd/MM/yyyy HH:mm')}">
+                                    01/01/2024 08:00
+                                </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-warning text-dark">Chờ khám</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/doctor/examine/{id}(id=${apt.appointmentId})}"
+                               class="btn btn-primary btn-sm">
+                                <i class="bi bi-stethoscope me-1"></i>Khám bệnh
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mt-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-capsule me-2 text-success"></i>
+                Đơn thuốc chờ cấp phát
+            </h5>
+        </div>
+        <div class="card-body px-4">
+            <div th:if="${#lists.isEmpty(pendingPrescriptions)}"
+                 class="text-center py-5 text-muted">
+                <i class="bi bi-check-all" style="font-size:3rem"></i>
+                <p class="mt-2">Không có đơn thuốc nào chờ cấp phát</p>
+            </div>
+
+            <div th:each="pres : ${pendingPrescriptions}"
+                 class="border rounded-3 p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="fw-semibold">
+                            <i class="bi bi-person me-1"></i>
+                            <span th:text="${pres.patientName}">Bệnh nhân</span>
+                        </span>
+                        <span class="text-muted mx-2">|</span>
+                        <span class="text-muted small">
+                            Bác sĩ:
+                            <span th:text="${pres.doctorName}">Bác sĩ</span>
+                        </span>
+                    </div>
+                    <span class="badge bg-warning text-dark">Chờ cấp phát</span>
+                </div>
+
+                <div class="table-responsive mb-2">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Tên thuốc</th>
+                            <th>Số lượng</th>
+                            <th>Đơn vị</th>
+                            <th>Liều dùng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="detail : ${pres.details}">
+                            <td th:text="${detail.medicineName}">Thuốc A</td>
+                            <td th:text="${detail.quantity}">1</td>
+                            <td th:text="${detail.unit}">Viên</td>
+                            <td th:text="${detail.dosage}">2 viên/ngày</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <form th:action="@{/doctor/prescriptions/dispense/{id}(id=${pres.prescriptionId})}"
+                      method="post">
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Xác nhận cấp phát
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer class="bg-light text-center text-muted py-3 mt-5 border-top">
+    <small>&copy; 2024 Smart Healthcare Platform</small>
+</footer>
+</body>
+</html>

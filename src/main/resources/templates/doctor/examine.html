@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khám bệnh</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-9">
+
+            <div class="d-flex align-items-center mb-4">
+                <a th:href="@{/doctor/dashboard}"
+                   class="btn btn-outline-secondary btn-sm me-3">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <h4 class="fw-bold mb-0">
+                    <i class="bi bi-stethoscope me-2 text-primary"></i>Khám bệnh
+                </h4>
+            </div>
+
+            <div th:if="${error}" class="alert alert-danger">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                <span th:text="${error}"></span>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4" th:if="${appointmentInfo != null}">
+                <div class="card-header bg-white border-0 pt-3 px-4">
+                    <h6 class="fw-bold mb-0">
+                        <i class="bi bi-person-lines-fill me-2 text-primary"></i>
+                        Thông tin bệnh nhân
+                    </h6>
+                </div>
+                <div class="card-body px-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="text-muted small">Bệnh nhân</div>
+                            <div class="fw-semibold" th:text="${appointmentInfo.patientName}">Nguyễn Văn A</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-muted small">Thời gian khám</div>
+                            <div class="fw-semibold"
+                                 th:text="${#temporals.format(appointmentInfo.appointmentTime, 'dd/MM/yyyy HH:mm')}">
+                                08/05/2026 08:00
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-muted small">Mô tả triệu chứng/lý do khám</div>
+                            <div class="border rounded-3 bg-light p-3 mt-1"
+                                 th:text="${appointmentInfo.reason != null and !#strings.isEmpty(appointmentInfo.reason)
+                                    ? appointmentInfo.reason : 'Bệnh nhân chưa nhập mô tả.'}">
+                                Đau đầu, sốt nhẹ
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/doctor/examine}"
+                  th:object="${medicalRecordRequest}"
+                  method="post" id="examineForm">
+
+                <!-- Hidden appointmentId -->
+                <input type="hidden" th:field="*{appointmentId}">
+
+                <!-- Chẩn đoán -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-0 pt-3 px-4">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-clipboard2-pulse me-2 text-primary"></i>
+                            Kết quả chẩn đoán
+                        </h6>
+                    </div>
+                    <div class="card-body px-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Chẩn đoán <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control"
+                                      th:field="*{diagnosis}"
+                                      th:classappend="${#fields.hasErrors('diagnosis')} ? 'is-invalid'"
+                                      rows="3"
+                                      placeholder="Nhập chẩn đoán..."></textarea>
+                            <div class="invalid-feedback"
+                                 th:errors="*{diagnosis}"></div>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Ghi chú thêm</label>
+                            <textarea class="form-control"
+                                      th:field="*{notes}"
+                                      rows="2"
+                                      placeholder="Ghi chú thêm (nếu có)..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Đơn thuốc -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-0 pt-3 px-4">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-capsule me-2 text-success"></i>Kê đơn thuốc
+                        </h6>
+                    </div>
+                    <div class="card-body px-4">
+
+                        <div th:if="${#fields.hasErrors('medicines')}"
+                             class="alert alert-danger py-2">
+                            <span th:errors="*{medicines}"></span>
+                        </div>
+
+                        <div id="duplicateMedicineAlert"
+                             class="alert alert-danger py-2 d-none">
+                            Không được kê trùng thuốc trong cùng một đơn
+                        </div>
+
+                        <div id="medicineRows"
+                             th:attr="data-next-index=${medicalRecordRequest.medicines != null ? medicalRecordRequest.medicines.size() : 0}">
+                            <div class="medicine-row row g-2 mb-3 align-items-end"
+                                 th:each="item, stat : *{medicines}">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold"
+                                           th:text="'Thuốc ' + ${stat.index + 1}">Thuốc</label>
+                                    <select class="form-select"
+                                            th:name="'medicines[' + ${stat.index} + '].medicineId'">
+                                        <option value="">-- Chọn thuốc --</option>
+                                        <option th:each="m : ${medicines}"
+                                                th:value="${m.medicineId}"
+                                                th:selected="${item.medicineId != null and item.medicineId == m.medicineId}"
+                                                th:text="${m.name} + ' (' + ${m.unit} + ') - Còn: ' + ${m.stockQuantity}">
+                                            Thuốc A
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-semibold">Số lượng</label>
+                                    <input type="number" class="form-control"
+                                           th:name="'medicines[' + ${stat.index} + '].quantity'"
+                                           min="1"
+                                           th:value="${item.quantity != null ? item.quantity : 1}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Liều dùng</label>
+                                    <input type="text" class="form-control"
+                                           th:name="'medicines[' + ${stat.index} + '].dosage'"
+                                           th:value="${item.dosage}"
+                                           placeholder="VD: 2 viên/ngày">
+                                </div>
+                                <div class="col-md-1 d-grid">
+                                    <button type="button"
+                                            class="btn btn-outline-danger remove-medicine-btn"
+                                            title="Xóa thuốc">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="addMedicineBtn" class="btn btn-outline-success">
+                            <i class="bi bi-plus-circle me-2"></i>Thêm thuốc
+                        </button>
+
+                    </div>
+                </div>
+
+                <!-- Xét nghiệm -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-header bg-white border-0 pt-3 px-4">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-clipboard2-check me-2 text-warning"></i>
+                            Chỉ định xét nghiệm (tùy chọn)
+                        </h6>
+                    </div>
+                    <div class="card-body px-4">
+                        <div class="row g-2">
+                            <div th:each="tt, stat : ${testTypes}"
+                                 class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox"
+                                           name="testTypeIds"
+                                           th:value="${tt.testTypeId}"
+                                           th:id="'test_' + ${tt.testTypeId}">
+                                    <label class="form-check-label"
+                                           th:for="'test_' + ${tt.testTypeId}"
+                                           th:text="${tt.name}">
+                                        Xét nghiệm máu
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a th:href="@{/doctor/dashboard}"
+                       class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-x-circle me-2"></i>Hủy
+                    </a>
+                    <button type="submit" class="btn btn-primary px-5 fw-semibold">
+                        <i class="bi bi-save me-2"></i>Lưu kết quả khám
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<footer class="bg-light text-center text-muted py-3 mt-5 border-top">
+    <small>&copy; 2024 Smart Healthcare Platform</small>
+</footer>
+
+<template id="medicineRowTemplate">
+    <div class="medicine-row row g-2 mb-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Thuốc</label>
+            <select class="form-select" name="medicines[__INDEX__].medicineId">
+                <option value="">-- Chọn thuốc --</option>
+                <option th:each="m : ${medicines}"
+                        th:value="${m.medicineId}"
+                        th:text="${m.name} + ' (' + ${m.unit} + ') - Còn: ' + ${m.stockQuantity}">
+                    Thuốc A
+                </option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Số lượng</label>
+            <input type="number" class="form-control"
+                   name="medicines[__INDEX__].quantity"
+                   min="1" value="1">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Liều dùng</label>
+            <input type="text" class="form-control"
+                   name="medicines[__INDEX__].dosage"
+                   placeholder="VD: 2 viên/ngày">
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="button"
+                    class="btn btn-outline-danger remove-medicine-btn"
+                    title="Xóa thuốc">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    </div>
+</template>
+
+<script>
+    const medicineRows = document.getElementById('medicineRows');
+    const medicineRowTemplate = document.getElementById('medicineRowTemplate');
+    const addMedicineBtn = document.getElementById('addMedicineBtn');
+    const examineForm = document.getElementById('examineForm');
+    const duplicateMedicineAlert = document.getElementById('duplicateMedicineAlert');
+
+    function getSelectedMedicineIds() {
+        return Array.from(medicineRows.querySelectorAll('select[name$=".medicineId"]'))
+            .map((select) => select.value)
+            .filter((value) => value !== '');
+    }
+
+    function hasDuplicateMedicines() {
+        const selectedIds = getSelectedMedicineIds();
+        return new Set(selectedIds).size !== selectedIds.length;
+    }
+
+    function updateMedicineOptions() {
+        const selectedIds = getSelectedMedicineIds();
+
+        medicineRows.querySelectorAll('select[name$=".medicineId"]').forEach((select) => {
+            Array.from(select.options).forEach((option) => {
+                option.disabled = option.value !== ''
+                    && option.value !== select.value
+                    && selectedIds.includes(option.value);
+            });
+        });
+    }
+
+    function setDuplicateMedicineError(visible) {
+        duplicateMedicineAlert.classList.toggle('d-none', !visible);
+    }
+
+    function refreshMedicineRows() {
+        medicineRows.querySelectorAll('.medicine-row').forEach((row, index) => {
+            row.querySelector('label').textContent = `Thuốc ${index + 1}`;
+            row.querySelectorAll('[name]').forEach((field) => {
+                field.name = field.name.replace(/medicines\[\d+]/, `medicines[${index}]`);
+            });
+        });
+        medicineRows.dataset.nextIndex = medicineRows.querySelectorAll('.medicine-row').length;
+        updateMedicineOptions();
+        setDuplicateMedicineError(hasDuplicateMedicines());
+    }
+
+    function addMedicineRow() {
+        const index = Number(medicineRows.dataset.nextIndex || 0);
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = medicineRowTemplate.innerHTML.replaceAll('__INDEX__', index).trim();
+        medicineRows.appendChild(wrapper.firstElementChild);
+        refreshMedicineRows();
+    }
+
+    addMedicineBtn.addEventListener('click', addMedicineRow);
+
+    medicineRows.addEventListener('click', (event) => {
+        const removeButton = event.target.closest('.remove-medicine-btn');
+        if (!removeButton) {
+            return;
+        }
+
+        removeButton.closest('.medicine-row').remove();
+        refreshMedicineRows();
+    });
+
+    medicineRows.addEventListener('change', (event) => {
+        if (!event.target.matches('select[name$=".medicineId"]')) {
+            return;
+        }
+
+        updateMedicineOptions();
+        setDuplicateMedicineError(hasDuplicateMedicines());
+    });
+
+    examineForm.addEventListener('submit', (event) => {
+        if (!hasDuplicateMedicines()) {
+            return;
+        }
+
+        event.preventDefault();
+        setDuplicateMedicineError(true);
+        duplicateMedicineAlert.scrollIntoView({behavior: 'smooth', block: 'center'});
+    });
+
+    refreshMedicineRows();
+</script>
+
+</body>
+</html>

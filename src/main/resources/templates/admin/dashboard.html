@@ -1,0 +1,308 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang quản trị</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4">
+
+    <div th:if="${success}" class="alert alert-success">
+        <i class="bi bi-check-circle me-2"></i>
+        <span th:text="${success}"></span>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <!-- Tiêu đề -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">
+            <i class="bi bi-speedometer2 me-2 text-primary"></i>
+            Trang quản trị
+        </h4>
+        <p class="text-muted">Quản lý hệ thống y tế</p>
+    </div>
+
+    <!-- Liên kết nhanh -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <a th:href="@{/admin/medicines}"
+               class="card border-0 shadow-sm rounded-4 text-decoration-none h-100">
+
+                <div class="card-body d-flex align-items-center gap-3 p-4">
+
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                        <i class="bi bi-capsule text-primary" style="font-size:1.5rem"></i>
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Quản lý thuốc</h6>
+                        <small class="text-muted">Thêm, sửa, xóa thuốc</small>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a th:href="@{/admin/specialties}"
+               class="card border-0 shadow-sm rounded-4 text-decoration-none h-100">
+
+                <div class="card-body d-flex align-items-center gap-3 p-4">
+
+                    <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                        <i class="bi bi-hospital text-success" style="font-size:1.5rem"></i>
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Chuyên khoa</h6>
+                        <small class="text-muted">Xem danh mục chuyên khoa</small>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+
+        <div class="col-md-4">
+            <a th:href="@{/admin/test-types}"
+               class="card border-0 shadow-sm rounded-4 text-decoration-none h-100">
+
+                <div class="card-body d-flex align-items-center gap-3 p-4">
+
+                    <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+                        <i class="bi bi-clipboard2-pulse text-warning" style="font-size:1.5rem"></i>
+                    </div>
+
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Loại xét nghiệm</h6>
+                        <small class="text-muted">Xem danh mục xét nghiệm</small>
+                    </div>
+
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Thống kê mở rộng -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75">Lịch chờ khám</p>
+                            <h3 class="fw-bold mb-0" th:text="${stats.bookedAppointments}">0</h3>
+                        </div>
+                        <i class="bi bi-calendar-event" style="font-size:2rem; opacity:0.7"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75">Đã khám</p>
+                            <h3 class="fw-bold mb-0" th:text="${stats.completedAppointments}">0</h3>
+                        </div>
+                        <i class="bi bi-check2-circle" style="font-size:2rem; opacity:0.7"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-danger text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75">Đã hủy</p>
+                            <h3 class="fw-bold mb-0" th:text="${stats.cancelledAppointments}">0</h3>
+                        </div>
+                        <i class="bi bi-x-circle" style="font-size:2rem; opacity:0.7"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 opacity-75">Doanh thu tháng</p>
+                            <h4 class="fw-bold mb-0"
+                                th:text="${#numbers.formatDecimal(stats.currentMonthRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                0 đ
+                            </h4>
+                        </div>
+                        <i class="bi bi-cash-coin" style="font-size:2rem; opacity:0.7"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-bar-chart-line me-2 text-primary"></i>
+                Top 5 bác sĩ có lượt khám nhiều nhất
+            </h5>
+        </div>
+        <div class="card-body px-4">
+            <div th:if="${#lists.isEmpty(stats.topDoctors)}"
+                 class="text-center py-4 text-muted">
+                <i class="bi bi-graph-up" style="font-size:2.5rem"></i>
+                <p class="mt-2 mb-0">Chưa có dữ liệu lượt khám hoàn thành</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(stats.topDoctors)}"
+                 class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Hạng</th>
+                        <th>Bác sĩ</th>
+                        <th>Lượt khám hoàn thành</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="doctor, stat : ${stats.topDoctors}">
+                        <td>
+                            <span class="badge bg-primary" th:text="${stat.index + 1}">1</span>
+                        </td>
+                        <td th:text="${doctor.doctorName}">Bác sĩ</td>
+                        <td class="fw-semibold" th:text="${doctor.completedVisits}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Đơn thuốc đang chờ -->
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-white border-0 pt-4 px-4">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-prescription2 me-2 text-danger"></i>
+
+                    Đơn thuốc chờ cấp phát
+
+                    <span class="badge bg-danger ms-2"
+                          th:text="${pendingPrescriptions?.size()} ?: 0">0</span>
+                </h5>
+
+            </div>
+        </div>
+
+        <div class="card-body px-4">
+
+            <div th:if="${#lists.isEmpty(pendingPrescriptions)}"
+                 class="text-center py-4 text-muted">
+
+                <i class="bi bi-check-all" style="font-size:2.5rem"></i>
+                <p class="mt-2">Không có đơn thuốc nào chờ cấp phát</p>
+
+            </div>
+
+            <div th:each="pres : ${pendingPrescriptions}"
+                 class="border rounded-3 p-3 mb-3">
+
+                <div class="d-flex justify-content-between align-items-start mb-2">
+
+                    <div>
+                        <span class="fw-semibold">
+                            <i class="bi bi-person me-1"></i>
+
+                            <span th:text="${pres.patientName}">
+                                Bệnh nhân
+                            </span>
+                        </span>
+
+                        <span class="text-muted mx-2">|</span>
+
+                        <span class="text-muted small">
+                            Bác sĩ:
+                            <span th:text="${pres.doctorName}">
+                                Bác sĩ
+                            </span>
+                        </span>
+                    </div>
+
+                    <span class="badge bg-warning text-dark">
+                        Chờ cấp phát
+                    </span>
+
+                </div>
+
+                <!-- Chi tiết thuốc -->
+                <div class="table-responsive mb-2">
+
+                    <table class="table table-sm table-bordered mb-0">
+
+                        <thead class="table-light">
+                        <tr>
+                            <th>Tên thuốc</th>
+                            <th>Số lượng</th>
+                            <th>Đơn vị</th>
+                            <th>Liều dùng</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="detail : ${pres.details}">
+                            <td th:text="${detail.medicineName}">Thuốc A</td>
+                            <td th:text="${detail.quantity}">1</td>
+                            <td th:text="${detail.unit}">Viên</td>
+                            <td th:text="${detail.dosage}">2 viên/ngày</td>
+                        </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Thao tác -->
+                <form th:action="@{/admin/prescriptions/dispense/{id}(id=${pres.prescriptionId})}"
+                      method="post"
+                      >
+
+                    <button type="submit" class="btn btn-success btn-sm">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Xác nhận cấp phát
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<footer class="bg-light text-center text-muted py-3 mt-5 border-top">
+    <small>&copy; 2024 Smart Healthcare Platform</small>
+</footer>
+
+</body>
+</html>

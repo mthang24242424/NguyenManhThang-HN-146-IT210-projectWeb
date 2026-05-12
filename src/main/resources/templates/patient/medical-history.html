@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ bệnh án</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4">
+
+    <div class="d-flex align-items-center mb-4">
+        <a th:href="@{/patient/dashboard}" class="btn btn-outline-secondary btn-sm me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-file-medical me-2 text-primary"></i>Hồ sơ bệnh án
+        </h4>
+    </div>
+
+    <!-- Rong -->
+    <div th:if="${#lists.isEmpty(records)}"
+         class="text-center py-5 text-muted">
+        <i class="bi bi-file-earmark-x" style="font-size:3rem"></i>
+        <p class="mt-2">Chưa có hồ sơ bệnh án nào</p>
+    </div>
+
+    <!-- Danh sách hồ sơ -->
+    <div class="row g-4">
+        <div th:each="record, stat : ${records}" class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-primary text-white rounded-top-4 px-4 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1 fw-bold">
+                                <i class="bi bi-person-badge me-2"></i>
+                                Bác sĩ: <span th:text="${record.doctorName}">Dr. A</span>
+                            </h6>
+                            <small class="opacity-75">
+                                <i class="bi bi-hospital me-1"></i>
+                                <span th:text="${record.specialtyName}">Chuyên khoa</span>
+                                &nbsp;|&nbsp;
+                                <i class="bi bi-calendar me-1"></i>
+                                <span th:text="${#temporals.format(record.appointmentTime, 'dd/MM/yyyy HH:mm')}">
+                                    01/01/2024
+                                </span>
+                            </small>
+                        </div>
+                        <span class="badge bg-white text-primary fw-semibold">
+                            #<span th:text="${record.recordId}">1</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body px-4 py-3">
+
+                    <!-- Chẩn đoán -->
+                    <div class="mb-3">
+                        <h6 class="fw-bold text-primary">
+                            <i class="bi bi-clipboard2-pulse me-2"></i>Chẩn đoán
+                        </h6>
+                        <p class="mb-0" th:text="${record.diagnosis}">Chẩn đoán</p>
+                    </div>
+
+                    <!-- Ghi chú -->
+                    <div th:if="${record.notes}" class="mb-3">
+                        <h6 class="fw-bold text-secondary">
+                            <i class="bi bi-journal-text me-2"></i>Ghi chú
+                        </h6>
+                        <p class="mb-0 text-muted" th:text="${record.notes}">Ghi chú</p>
+                    </div>
+
+                    <!-- Đơn thuốc -->
+                    <div th:if="${!#lists.isEmpty(record.medicines)}" class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                            <h6 class="fw-bold text-success mb-0">
+                                <i class="bi bi-capsule me-2"></i>Đơn thuốc
+                            </h6>
+                            <button type="button"
+                                    class="btn btn-outline-success btn-sm prescription-toggle"
+                                    th:attr="data-target='prescription_' + ${stat.index}">
+                                <i class="bi bi-eye me-1"></i>
+                                <span class="show-text">
+                                    Xem đơn thuốc
+                                    (<span th:text="${#lists.size(record.medicines)}">0</span>)
+                                </span>
+                                <span class="hide-text d-none">Ẩn đơn thuốc</span>
+                            </button>
+                        </div>
+                        <div class="table-responsive d-none"
+                             th:id="'prescription_' + ${stat.index}">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Tên thuốc</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn vị</th>
+                                    <th>Liều dùng</th>
+                                    <th>Đơn giá</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="med : ${record.medicines}">
+                                    <td th:text="${med.medicineName}">Thuốc A</td>
+                                    <td th:text="${med.quantity}">1</td>
+                                    <td th:text="${med.unit}">Viên</td>
+                                    <td th:text="${med.dosage}">2 viên/ngày</td>
+                                    <td th:text="${#numbers.formatDecimal(med.price, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                        10,000 VND
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Xét nghiệm -->
+                    <div th:if="${!#lists.isEmpty(record.tests)}">
+                        <h6 class="fw-bold text-warning">
+                            <i class="bi bi-clipboard2-check me-2"></i>Xét nghiệm
+                        </h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span th:each="test : ${record.tests}"
+                                  class="badge bg-warning text-dark py-2 px-3">
+                                <i class="bi bi-check-circle me-1"></i>
+                                <span th:text="${test.testTypeName}">Xét nghiệm máu</span>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card-footer bg-white text-muted small px-4 rounded-bottom-4">
+                    <i class="bi bi-clock me-1"></i>
+                    Ngày tạo:
+                    <span th:text="${#temporals.format(record.createdAt, 'dd/MM/yyyy HH:mm')}">
+                        01/01/2024
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${totalPages > 1}" aria-label="Phân trang hồ sơ bệnh án">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <div class="text-muted small">
+                Trang <span th:text="${currentPage + 1}">1</span>/<span th:text="${totalPages}">1</span>
+                · Tổng <span th:text="${totalRecords}">0</span> hồ sơ
+            </div>
+
+            <ul class="pagination mb-0">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/patient/medical-history(page=${currentPage - 1})}">
+                        Trước
+                    </a>
+                </li>
+
+                <li class="page-item"
+                    th:each="pageNumber : ${#numbers.sequence(0, totalPages - 1)}"
+                    th:classappend="${pageNumber == currentPage} ? 'active'">
+                    <a class="page-link"
+                       th:href="@{/patient/medical-history(page=${pageNumber})}"
+                       th:text="${pageNumber + 1}">1</a>
+                </li>
+
+                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                    <a class="page-link"
+                       th:href="@{/patient/medical-history(page=${currentPage + 1})}">
+                        Sau
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+</div>
+
+<footer class="bg-light text-center text-muted py-3 mt-5 border-top">
+    <small>&copy; 2024 Smart Healthcare Platform</small>
+</footer>
+
+<script>
+    document.querySelectorAll('.prescription-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+            const prescriptionTable = document.getElementById(button.dataset.target);
+            const isHidden = prescriptionTable.classList.toggle('d-none');
+
+            button.querySelector('.show-text').classList.toggle('d-none', !isHidden);
+            button.querySelector('.hide-text').classList.toggle('d-none', isHidden);
+
+            const icon = button.querySelector('i');
+            icon.classList.toggle('bi-eye', isHidden);
+            icon.classList.toggle('bi-eye-slash', !isHidden);
+        });
+    });
+</script>
+</body>
+</html>

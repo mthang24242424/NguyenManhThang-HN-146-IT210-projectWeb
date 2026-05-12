@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loại xét nghiệm</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4">
+
+    <div class="d-flex align-items-center mb-4">
+
+        <a th:href="@{/admin/dashboard}"
+           class="btn btn-outline-secondary btn-sm me-3">
+
+            <i class="bi bi-arrow-left"></i>
+
+        </a>
+
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-clipboard2-pulse me-2 text-warning"></i>
+            Danh mục loại xét nghiệm
+        </h4>
+
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-body px-4">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Tên xét nghiệm</th>
+                        <th>Mô tả</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:if="${#lists.isEmpty(testTypes)}">
+
+                        <td colspan="3"
+                            class="text-center text-muted py-4">
+
+                            Chưa có dữ liệu
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:each="t, stat : ${testTypes}">
+
+                        <td th:text="${stat.index + 1}">1</td>
+
+                        <td class="fw-semibold"
+                            th:text="${t.name}">
+
+                            Xét nghiệm máu
+
+                        </td>
+
+                        <td class="text-muted"
+                            th:text="${t.description ?: '---'}">
+
+                            Mô tả
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="bg-light text-center text-muted py-3 mt-5 border-top">
+    <small>&copy; 2024 Smart Healthcare Platform</small>
+</footer>
+</body>
+</html>

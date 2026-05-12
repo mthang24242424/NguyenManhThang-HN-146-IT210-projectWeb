@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đặt lịch khám</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container my-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center">
+            <a th:href="@{/patient/dashboard}" class="btn btn-outline-secondary btn-sm me-3">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div>
+                <h4 class="fw-bold mb-1">
+                    <i class="bi bi-calendar-plus me-2 text-primary"></i>Đặt lịch khám
+                </h4>
+                <p class="text-muted mb-0 small">Chọn thông tin khám, xem giờ trống rồi xác nhận lịch hẹn.</p>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 px-4 pt-4 pb-0">
+                    <h6 class="fw-bold mb-1">
+                        <i class="bi bi-clipboard2-pulse me-2 text-primary"></i>Thông tin khám
+                    </h6>
+                    <p class="text-muted small mb-0">Các trường bên dưới luôn hiển thị để dễ kiểm tra trước khi gửi.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/patient/book-appointment}" method="get">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">
+                                    <span class="badge bg-primary me-2">1</span>
+                                    Chuyên khoa <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" name="specialtyId" onchange="this.form.submit()">
+                                    <option value="">-- Chọn chuyên khoa --</option>
+                                    <option th:each="s : ${specialties}"
+                                            th:value="${s.specialtyId}"
+                                            th:selected="${selectedSpecialtyId != null and selectedSpecialtyId == s.specialtyId}"
+                                            th:text="${s.name}">Chuyên khoa</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-7">
+                                <label class="form-label fw-semibold">
+                                    <span class="badge bg-primary me-2">2</span>
+                                    Bác sĩ <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-select-lg" name="doctorId">
+                                    <option value="">-- Chọn bác sĩ --</option>
+                                    <option th:each="d : ${doctors}"
+                                            th:value="${d.doctorId}"
+                                            th:selected="${selectedDoctorId != null and selectedDoctorId == d.doctorId}"
+                                            th:text="${(d.user.userProfile != null ? d.user.userProfile.fullName : d.user.username)
+                                                + ' (' + (d.experienceYears ?: 0) + ' năm KN)'}">
+                                        Bác sĩ
+                                    </option>
+                                </select>
+                                <div th:if="${selectedSpecialtyId == null}"
+                                     class="form-text">Chọn chuyên khoa trước để xem đúng bác sĩ phụ trách.</div>
+                                <div th:if="${selectedSpecialtyId != null and #lists.isEmpty(doctors)}"
+                                     class="form-text text-danger">Chuyên khoa này chưa có bác sĩ.</div>
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label fw-semibold">
+                                    <span class="badge bg-primary me-2">3</span>
+                                    Ngày khám <span class="text-danger">*</span>
+                                </label>
+                                <input type="date"
+                                       class="form-control form-control-lg"
+                                       name="appointmentDate"
+                                       th:value="${selectedDate}"
+                                       th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-primary w-100 fw-semibold mt-4">
+                            <i class="bi bi-search me-2"></i>Xem khung giờ trống
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 px-4 pt-4 pb-0">
+                    <h6 class="fw-bold mb-1">
+                        <i class="bi bi-clock-history me-2 text-primary"></i>Khung giờ & xác nhận
+                    </h6>
+                    <p class="text-muted small mb-0">Chọn một giờ còn trống rồi nhập lý do khám nếu cần.</p>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/patient/book-appointment}"
+                          th:object="${appointmentRequest}"
+                          method="post">
+
+                        <input type="hidden" th:field="*{doctorId}">
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <span class="badge bg-primary me-2">4</span>
+                                Khung giờ <span class="text-danger">*</span>
+                            </label>
+
+                            <div th:if="${availableSlots == null}"
+                                 class="border rounded-3 p-3 bg-light text-muted small">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Chọn bác sĩ và ngày khám, sau đó bấm xem khung giờ trống.
+                            </div>
+
+                            <div th:if="${availableSlots != null and #lists.isEmpty(availableSlots)}"
+                                 class="border rounded-3 p-3 bg-light text-muted small">
+                                <i class="bi bi-calendar-x me-2"></i>
+                                Không còn khung giờ trống trong ngày này.
+                            </div>
+
+                            <div class="d-grid gap-2"
+                                 th:if="${availableSlots != null and !#lists.isEmpty(availableSlots)}"
+                                 style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                                <div class="slot-choice" th:each="slot, stat : ${availableSlots}">
+                                    <input class="btn-check"
+                                           type="radio"
+                                           th:field="*{appointmentTime}"
+                                           th:value="${slot}"
+                                           th:id="'slot_' + ${stat.index}">
+                                    <label class="btn btn-outline-primary"
+                                           th:for="'slot_' + ${stat.index}"
+                                           style="width:100%;"
+                                           th:text="${#temporals.format(slot, 'HH:mm')}">08:00</label>
+                                </div>
+                            </div>
+
+                            <div th:if="${#fields.hasErrors('appointmentTime')}"
+                                 class="text-danger small mt-2"
+                                 th:errors="*{appointmentTime}"></div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Lý do khám</label>
+                            <textarea class="form-control" th:field="*{reason}"
+                                      rows="4" placeholder="Mô tả triệu chứng hoặc nhu cầu khám..."></textarea>
+                        </div>
+
+                        <button type="submit"
+                                th:disabled="${availableSlots == null or #lists.isEmpty(availableSlots)}"
+                                class="btn btn-primary btn-lg w-100 fw-semibold">
+                            <i class="bi bi-calendar-check me-2"></i>Xác nhận đặt lịch
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
