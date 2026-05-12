@@ -194,8 +194,4 @@ public class AdminService {
                 .completedVisits(projection.getCompletedVisits())
                 .build();
     }
-
-    public List<Specialty> searchSpecialty {
-        
-    }
 }
